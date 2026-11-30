@@ -1,0 +1,209 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:site_id",
+ "creation": "2026-11-30 00:00:00.000000",
+ "description": "Enrolled customer Setu/Envision site authorized to submit feedback tickets to Unoplat Helpdesk.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "site_id",
+  "status",
+  "site_url",
+  "column_break_identity",
+  "pending_email",
+  "verified_email",
+  "setu_version",
+  "section_break_helpdesk",
+  "hd_customer",
+  "daily_limit",
+  "column_break_audit",
+  "enrolled_on",
+  "last_seen_on",
+  "section_break_credentials",
+  "token_hash",
+  "previous_token_hash",
+  "previous_token_expires_on",
+  "column_break_verification",
+  "verification_code_hash",
+  "verification_expires_on",
+  "verification_attempts"
+ ],
+ "fields": [
+  {
+   "description": "Fixed 32-character lowercase hex identifier (128-bit) matched against X-Setu-Site.",
+   "fieldname": "site_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Site ID",
+   "read_only": 1,
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "Pending",
+   "description": "Lifecycle state and kill switch. Setting Revoked immediately rejects future requests in auth_hooks.",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Pending\nActive\nRevoked",
+   "reqd": 1
+  },
+  {
+   "description": "Self-reported customer site URL captured at enrollment; included as unverified context in tickets.",
+   "fieldname": "site_url",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Site URL (Self-Reported)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_identity",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Unverified contact email awaiting 6-digit code confirmation while status is Pending.",
+   "fieldname": "pending_email",
+   "fieldtype": "Data",
+   "label": "Pending Email",
+   "options": "Email",
+   "read_only": 1
+  },
+  {
+   "description": "Email proven via 6-digit verification code; authoritatively sets HD Ticket.raised_by.",
+   "fieldname": "verified_email",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Verified Email",
+   "options": "Email",
+   "read_only": 1
+  },
+  {
+   "description": "Last-seen Setu version reported by the customer site.",
+   "fieldname": "setu_version",
+   "fieldtype": "Data",
+   "label": "Setu Version",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_helpdesk",
+   "fieldtype": "Section Break",
+   "label": "Helpdesk & Quotas"
+  },
+  {
+   "description": "Optional Helpdesk Customer organization linked to tickets submitted by this site.",
+   "fieldname": "hd_customer",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "HD Customer",
+   "options": "HD Customer"
+  },
+  {
+   "default": "30",
+   "description": "Rolling 24-hour ticket limit for this enrolled site.",
+   "fieldname": "daily_limit",
+   "fieldtype": "Int",
+   "label": "Daily Limit"
+  },
+  {
+   "fieldname": "column_break_audit",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "enrolled_on",
+   "fieldtype": "Datetime",
+   "label": "Enrolled On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_seen_on",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Last Seen On",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_break_credentials",
+   "fieldtype": "Section Break",
+   "label": "Credentials & Verification"
+  },
+  {
+   "description": "SHA-256 hex digest of active site_token (raw token is never stored).",
+   "fieldname": "token_hash",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Token Hash",
+   "read_only": 1
+  },
+  {
+   "description": "SHA-256 hex digest of previous site_token during a zero-downtime rotation grace window.",
+   "fieldname": "previous_token_hash",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Previous Token Hash",
+   "read_only": 1
+  },
+  {
+   "fieldname": "previous_token_expires_on",
+   "fieldtype": "Datetime",
+   "label": "Previous Token Expires On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_verification",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Salted SHA-256 hash of the pending 6-digit verification code.",
+   "fieldname": "verification_code_hash",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Verification Code Hash",
+   "read_only": 1
+  },
+  {
+   "fieldname": "verification_expires_on",
+   "fieldtype": "Datetime",
+   "label": "Verification Expires On",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "verification_attempts",
+   "fieldtype": "Int",
+   "label": "Verification Attempts",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 0,
+ "istable": 0,
+ "links": [],
+ "modified": "2026-11-30 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Unoplat Helpdesk",
+ "name": "Envision Feedback Site",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
