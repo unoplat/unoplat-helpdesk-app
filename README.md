@@ -14,10 +14,10 @@ All endpoints are `POST`-only and return `404` unless `setu_feedback_intake_enab
 ## Production Site Setup (`unoplat-technologies.m.frappe.cloud`)
 
 1. Install `unoplat_helpdesk` on the Helpdesk site (requires `helpdesk`; does **not** require `erpnext`).
-2. Create one-time records on the Helpdesk site:
+   Installing or migrating the app automatically creates these prerequisite records if missing:
    - `HD Ticket Type` named **`Idea`** (alongside default `Bug`).
-   - Passwordless zero-role `Website User` named **`setu-feedback-intake@unoplat.io`** (enabled, no `restrict_ip`).
-3. Configure `site_config.json`:
+   - Passwordless, zero-role `Website User` named **`setu-feedback-intake@unoplat.io`** (or the email configured in `setu_feedback_intake_user`; enabled, no `restrict_ip`).
+2. Configure `site_config.json`:
    ```json
    {
      "setu_feedback_intake_enabled": 1,
@@ -36,4 +36,4 @@ All endpoints are `POST`-only and return `404` unless `setu_feedback_intake_enab
      ]
    }
    ```
-4. For local HTTP testing only, set `"setu_feedback_allow_http_enrollment": 1` on the Helpdesk site and `"setu_feedback_allow_http_intake": 1` on the customer site.
+3. For local HTTP testing only, set `"setu_feedback_allow_http_enrollment": 1` on the Helpdesk site and `"setu_feedback_allow_http_intake": 1` on the customer site.

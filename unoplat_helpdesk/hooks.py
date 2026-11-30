@@ -9,6 +9,12 @@ app_license = "mit"
 
 required_apps = ["helpdesk"]
 
+# Auto-create prerequisite HD Ticket Type ("Idea") and intake Website User on install/migrate.
+after_install = "unoplat_helpdesk.setup.after_install"
+after_migrate = [
+	"unoplat_helpdesk.setup.after_migrate",
+]
+
 # Authenticate per-site feedback tokens on POST /api/method/unoplat_helpdesk.api.{create_ticket,disconnect_site}.
 auth_hooks = [
 	"unoplat_helpdesk.auth.validate_intake_token",
