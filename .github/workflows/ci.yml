@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+concurrency:
+  group: version-16-unoplat-helpdesk-${{ github.event.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+    name: Server
+
+    services:
+      redis-cache:
+        image: redis:alpine
+        ports:
+          - 13000:6379
+      redis-queue:
+        image: redis:alpine
+        ports:
+          - 11000:6379
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: --health-cmd="mariadb-admin ping" --health-interval=5s --health-timeout=2s --health-retries=3
+
+    steps:
+      - name: Clone
+        uses: actions/checkout@v6
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          check-latest: true
+
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('**/*requirements.txt', '**/pyproject.toml', '**/setup.py', '**/setup.cfg') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+            ${{ runner.os }}-
+
+      - name: Install MariaDB Client
+        run: |
+          sudo apt update
+          sudo apt-get install -y mariadb-client
+
+      - name: Setup
+        run: |
+          pip install frappe-bench uv==0.13.6
+          bench init --frappe-branch version-16 --skip-redis-config-generation --skip-assets --python "$(which python)" ~/frappe-bench
+
+      - name: Install
+        working-directory: /home/runner/frappe-bench
+        run: |
+          bench get-app --branch develop --skip-assets telephony https://github.com/frappe/telephony.git
+          bench get-app --branch version-16 --skip-assets helpdesk https://github.com/frappe/helpdesk.git
+          bench get-app --skip-assets unoplat_helpdesk "$GITHUB_WORKSPACE"
+          env/bin/python -c "import frappe, helpdesk, nh3, unoplat_helpdesk, unoplat_helpdesk.api"
+          bench new-site --db-root-password root --admin-password admin test_site
+          bench --site test_site install-app telephony
+          bench --site test_site install-app helpdesk
+          bench --site test_site install-app unoplat_helpdesk
+          bench --site test_site migrate --skip-search-index
+        env:
+          CI: 'Yes'
+
+      - name: Run Tests
+        working-directory: /home/runner/frappe-bench
+        run: |
+          bench --site test_site set-config allow_tests true
+          if grep -rn "def test" "$GITHUB_WORKSPACE/unoplat_helpdesk" > /dev/null; then
+            bench --site test_site run-tests --app unoplat_helpdesk
+          else
+            echo "No test methods found in unoplat_helpdesk yet; skipping run-tests."
+          fi
+        env:
+          TYPE: server
