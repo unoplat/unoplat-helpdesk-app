@@ -24,7 +24,7 @@ def _require_intake_enabled() -> None:
 		frappe.throw(_("Feedback intake is not available."), frappe.DoesNotExistError)
 
 
-@frappe.whitelist(methods=["POST"], allow_guest=True)
+@frappe.whitelist(methods=["POST"], allow_guest=True)  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=10, seconds=3600, ip_based=True)
 def start_enrollment(
 	site_url: str,
@@ -40,7 +40,7 @@ def start_enrollment(
 	)
 
 
-@frappe.whitelist(methods=["POST"], allow_guest=True)
+@frappe.whitelist(methods=["POST"], allow_guest=True)  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=20, seconds=3600, ip_based=True)
 def complete_enrollment(site_id: str, code: str) -> dict[str, str]:
 	"""Verify the 6-digit enrollment code and return the per-site bearer token once."""

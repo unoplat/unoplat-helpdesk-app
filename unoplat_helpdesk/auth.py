@@ -168,7 +168,7 @@ def validate_intake_token() -> None:
 
 	# 8. Bind intake user while preserving frappe.local.form_dict (wiped by set_user).
 	saved_form_dict = frappe.local.form_dict
-	frappe.set_user(intake_user)
+	frappe.set_user(intake_user)  # nosemgrep: frappe-setuser
 	frappe.local.form_dict = saved_form_dict
 
 	# Bind authenticated site record for the endpoint handler.

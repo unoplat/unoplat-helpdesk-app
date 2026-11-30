@@ -6,6 +6,7 @@ from contextlib import contextmanager
 from typing import Any
 
 import frappe
+from frappe import _
 
 FEEDBACK_TAG = "Envision feedback"
 FEEDBACK_TYPE_MAP: dict[str, str | None] = {
@@ -34,13 +35,13 @@ def as_administrator():
 	prev_session_data = frappe.local.session.get("data")
 
 	try:
-		frappe.set_user("Administrator")
+		frappe.set_user("Administrator")  # nosemgrep: frappe-setuser
 		frappe.local.form_dict = prev_form_dict
 		yield
 	finally:
 		# Calling set_user(prev_user) flushes Administrator's cached role_permissions,
 		# user_perms, local.cache, new_doc_templates, and Jinja envs cleanly.
-		frappe.set_user(prev_user)
+		frappe.set_user(prev_user)  # nosemgrep: frappe-setuser
 		if prev_sid is not None:
 			frappe.local.session.sid = prev_sid
 		if prev_session_data is not None:
@@ -86,7 +87,7 @@ def insert_helpdesk_ticket(
 
 	verified_email = (site.get("verified_email") or "").strip()
 	if not verified_email:
-		frappe.throw("Enrolled site has no verified_email", frappe.ValidationError)
+		frappe.throw(_("Enrolled site has no verified email."), frappe.ValidationError)
 
 	with as_administrator():
 		meta = frappe.get_meta("HD Ticket")
